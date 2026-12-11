@@ -3,8 +3,12 @@
   "description": "A modern Markdown-based typesetting system",
   "homepage": "https://github.com/iamgio/quarkdown",
   "license": "GPL-3.0",
-  "url": "https://github.com/iamgio/quarkdown/releases/download/v2.8.0/quarkdown-windows-x64.zip",
-  "hash": "4fc6fde15a58b8f1432bccab38d2159b50c12847a24f30384429e219f952e3ef",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/iamgio/quarkdown/releases/download/v2.8.0/quarkdown-windows-x64.zip",
+      "hash": "4fc6fde15a58b8f1432bccab38d2159b50c12847a24f30384429e219f952e3ef"
+    }
+  },
   "extract_dir": "quarkdown",
   "bin": "bin\\quarkdown.bat",
   "post_install": [
