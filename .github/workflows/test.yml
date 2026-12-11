@@ -17,7 +17,18 @@ permissions:
 
 jobs:
   test:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: 64bit
+            zip: quarkdown-windows-x64.zip
+          - os: windows-11-arm
+            arch: arm64
+            zip: quarkdown-windows-aarch64.zip
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       # No credentials are persisted: the workflow only reads public release assets,
@@ -33,12 +44,11 @@ jobs:
           Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
 
           # Point the manifest at the latest devbuild
-          $url = "https://github.com/iamgio/quarkdown/releases/download/latest/quarkdown-windows-x64.zip"
+          $url = "https://github.com/iamgio/quarkdown/releases/download/latest/${{ matrix.zip }}"
           Invoke-WebRequest -Uri $url -OutFile devbuild.zip -UseBasicParsing
           $hash = (Get-FileHash devbuild.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content bucket\quarkdown.json -Raw | ConvertFrom-Json
-          $manifest.url = $url
-          $manifest.hash = $hash
+          $manifest.architecture | Add-Member -Force -NotePropertyName "${{ matrix.arch }}" -NotePropertyValue ([pscustomobject]@{ url = $url; hash = $hash })
           $manifest | ConvertTo-Json -Depth 8 | Set-Content bucket\quarkdown.json
 
           scoop install .\bucket\quarkdown.json
